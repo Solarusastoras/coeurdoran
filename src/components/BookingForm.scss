@@ -237,6 +237,35 @@
           to { transform: rotate(360deg); }
         }
 
+        .pieces-selector-wrapper {
+          .pieces-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            
+            .pieces-counter {
+              font-size: 0.85rem;
+              padding: 0.2rem 0.6rem;
+              background: #f1f5f9;
+              border-radius: 12px;
+              color: #64748b;
+              
+              strong {
+                color: var(--color-dark);
+              }
+              
+              &.completed {
+                background: rgba(46, 204, 113, 0.1);
+                color: #2ecc71;
+                strong {
+                  color: #2ecc71;
+                }
+              }
+            }
+          }
+        }
+
         .visual-cards-grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -276,6 +305,57 @@
               color: var(--color-gold);
               background: #fff;
               border-radius: 50%;
+            }
+
+            /* Styles spécifiques aux pièces (buffets/cocktails) */
+            &.piece-card {
+              .visual-card-content {
+                padding-bottom: 2.5rem; /* Espace pour les contrôles */
+              }
+
+              .piece-controls {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0.5rem;
+                background: rgba(255, 255, 255, 0.95);
+                border-top: 1px solid #f1f5f9;
+
+                .qty-btn {
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 24px;
+                  height: 24px;
+                  border-radius: 50%;
+                  border: 1px solid var(--color-gold);
+                  background: transparent;
+                  color: var(--color-gold);
+                  cursor: pointer;
+                  transition: all 0.2s;
+
+                  &:hover:not(:disabled) {
+                    background: var(--color-gold);
+                    color: #fff;
+                  }
+
+                  &:disabled {
+                    border-color: #cbd5e1;
+                    color: #cbd5e1;
+                    cursor: not-allowed;
+                  }
+                }
+
+                .qty-value {
+                  font-weight: bold;
+                  font-size: 0.9rem;
+                  color: var(--color-dark);
+                }
+              }
             }
 
             .visual-card-image {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Send, CheckCircle, X, User, Mail, Phone, Calendar, Users, FileText, Sparkles, Utensils, Loader } from 'lucide-react';
+import { Send, CheckCircle, X, User, Mail, Phone, Calendar, Users, FileText, Sparkles, Utensils, Loader, Plus, Minus, AlertCircle } from 'lucide-react';
 import { getMenu, getImageUrl } from '../utils/api';
 import './BookingForm.scss';
 
@@ -12,16 +12,19 @@ const PRESTATION_CONFIG = {
     hasFormule: true,
     formules: ["Formule 7 pièces (Dès 15€/pers)", "Formule 8 pièces (Dès 17€/pers)", "Formule 9 pièces (Dès 19€/pers)", "Sur mesure"],
     hasBoissons: true,
+    hasPiecesSelection: true,
   },
   "Cocktails & Apéritifs": {
     hasFormule: true,
     formules: ["Formule 3 pièces (Dès 7€/pers)", "Formule 4 pièces (Dès 9€/pers)", "Formule 5 pièces (Dès 11€/pers)", "Sur mesure"],
     hasBoissons: true,
+    hasPiecesSelection: true,
   },
   "Matinées & Brunchs": {
     hasFormule: true,
     formules: ["Formule Simple", "Formule Complète", "Formule Gourmande", "Formule Brunch Complet", "Sur mesure"],
     hasBoissons: true,
+    hasPiecesSelection: true,
   }
 };
 
@@ -41,6 +44,9 @@ export default function BookingForm({ prestationName = "Prestation", isOpen = fa
     boisson: '',
     notes: ''
   });
+  
+  // Nouveau state pour la sélection des pièces (buffet / cocktail)
+  const [buffetSelection, setBuffetSelection] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [menuItems, setMenuItems] = useState([]);
   const [isLoadingMenu, setIsLoadingMenu] = useState(true);
@@ -65,6 +71,41 @@ export default function BookingForm({ prestationName = "Prestation", isOpen = fa
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    // Si on change de formule, on réinitialise la sélection de pièces
+    if (name === 'formule') {
+      setBuffetSelection({});
+    }
+  };
+
+  // Extraire le nombre de pièces de la formule (ex: "Formule 7 pièces..." -> 7)
+  const getMaxPieces = () => {
+    if (!formData.formule) return 0;
+    const match = formData.formule.match(/(\d+)\s*pièces/i);
+    if (match) return parseInt(match[1], 10);
+    // Si c'est "Sur mesure" ou pas de chiffre trouvé, on ne bloque pas
+    return null; 
+  };
+
+  const currentTotalPieces = Object.values(buffetSelection).reduce((acc, val) => acc + val, 0);
+  const maxPieces = getMaxPieces();
+
+  const handleUpdatePiece = (itemName, increment) => {
+    setBuffetSelection(prev => {
+      const currentQty = prev[itemName] || 0;
+      const newQty = currentQty + increment;
+      
+      // Empêcher les quantités négatives
+      if (newQty < 0) return prev;
+      
+      // Empêcher de dépasser le maxPieces (sauf si "Sur mesure")
+      if (increment > 0 && maxPieces !== null && currentTotalPieces >= maxPieces) {
+        return prev;
+      }
+
+      const updated = { ...prev, [itemName]: newQty };
+      if (newQty === 0) delete updated[itemName];
+      return updated;
+    });
   };
 
   const VisualSelector = ({ label, icon: Icon, category, name }) => {
@@ -130,12 +171,104 @@ export default function BookingForm({ prestationName = "Prestation", isOpen = fa
     );
   };
 
+  const PiecesSelector = () => {
+    // Pour les buffets/cocktails, on affiche généralement les entrées, plats et desserts
+    const validCategories = ['entree', 'plat', 'desert'];
+    const items = menuItems.filter(item => validCategories.includes(item.category));
+
+    if (isLoadingMenu) {
+      return (
+        <div className="visual-selector-loading">
+          <Loader size={18} className="spin-icon" /> Chargement des pièces...
+        </div>
+      );
+    }
+
+    if (items.length === 0) return null;
+
+    const isMaxReached = maxPieces !== null && currentTotalPieces >= maxPieces;
+
+    return (
+      <div className="form-row pieces-selector-wrapper">
+        <div className="pieces-header">
+          <span className="label-text"><Utensils size={14} /> Composez votre sélection</span>
+          {maxPieces !== null && (
+            <div className={`pieces-counter ${currentTotalPieces === maxPieces ? 'completed' : ''}`}>
+              Pièces sélectionnées : <strong>{currentTotalPieces} / {maxPieces}</strong>
+            </div>
+          )}
+        </div>
+
+        <div className="visual-cards-grid">
+          {items.map(item => {
+            const imgUrl = getImageUrl(item.image);
+            const qty = buffetSelection[item.name] || 0;
+            return (
+              <div 
+                key={item.id} 
+                className={`visual-card piece-card ${qty > 0 ? 'selected' : ''}`}
+                title={item.description}
+              >
+                <div className="visual-card-image">
+                  {imgUrl ? (
+                    <img src={imgUrl} alt={item.name} />
+                  ) : (
+                    <span className="fallback">{item.name.substring(0, 2).toUpperCase()}</span>
+                  )}
+                </div>
+                <div className="visual-card-content">
+                  <span className="visual-card-name">{item.name}</span>
+                </div>
+                
+                <div className="piece-controls">
+                  <button 
+                    type="button" 
+                    className="qty-btn minus" 
+                    onClick={() => handleUpdatePiece(item.name, -1)}
+                    disabled={qty === 0}
+                  >
+                    <Minus size={14} />
+                  </button>
+                  <span className="qty-value">{qty}</span>
+                  <button 
+                    type="button" 
+                    className="qty-btn plus" 
+                    onClick={() => handleUpdatePiece(item.name, 1)}
+                    disabled={isMaxReached && qty >= 0}
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     
+    // Vérification de la sélection des pièces pour les buffets/cocktails
+    if (config.hasPiecesSelection && maxPieces !== null && currentTotalPieces < maxPieces && currentTotalPieces > 0) {
+      alert(`Veuillez sélectionner exactement ${maxPieces} pièces (il vous en manque ${maxPieces - currentTotalPieces}).`);
+      return;
+    }
+
     // Format des choix
     let choixDetails = "";
     if (config.hasFormule && formData.formule) choixDetails += `Formule choisie: ${formData.formule}\n`;
+    
+    // Format des pièces sélectionnées
+    if (config.hasPiecesSelection && Object.keys(buffetSelection).length > 0) {
+      choixDetails += `\nPièces sélectionnées (${currentTotalPieces} au total):\n`;
+      Object.entries(buffetSelection).forEach(([name, qty]) => {
+        choixDetails += `- ${qty}x ${name}\n`;
+      });
+      choixDetails += `\n`;
+    }
+
     if (config.hasMenu) {
       if (formData.entree) choixDetails += `Entrée: ${formData.entree}\n`;
       if (formData.plat) choixDetails += `Plat: ${formData.plat}\n`;
@@ -198,6 +331,7 @@ ${formData.name}
       setFormData({
         name: '', email: '', phone: '', date: '', guests: '', formule: '', entree: '', plat: '', dessert: '', boisson: '', notes: ''
       });
+      setBuffetSelection({});
       if (onClose) onClose();
     }, 5000);
   };
@@ -283,6 +417,10 @@ ${formData.name}
                 </select>
               </label>
             </div>
+          )}
+
+          {config.hasPiecesSelection && formData.formule && (
+            <PiecesSelector />
           )}
 
           {config.hasMenu && (
