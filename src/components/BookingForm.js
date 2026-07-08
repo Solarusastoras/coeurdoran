@@ -7,19 +7,23 @@ const PRESTATION_CONFIG = {
     hasMenu: true,
     entrees: ["Salade Méchouia", "Chorba Frik", "Bourek croustillants", "Briouats", "Autre (à préciser dans les remarques)"],
     plats: ["Tajine aux pruneaux et amandes", "Couscous Royal", "Pastilla au poulet", "Souris d'agneau confite", "Autre (à préciser dans les remarques)"],
-    desserts: ["Assortiment de pâtisseries orientales", "Mhalbi (crème de riz)", "Salade de fruits frais", "Autre (à préciser dans les remarques)"]
+    desserts: ["Assortiment de pâtisseries orientales", "Mhalbi (crème de riz)", "Salade de fruits frais", "Autre (à préciser dans les remarques)"],
+    boissons: ["Sans boissons (gestion par le client)", "Eaux & Softs (Jus de fruits, sodas)", "Thé à la menthe & Café traditionnels", "Pack Complet (Softs + Thé/Café)"]
   },
   "Buffets Déjeunatoires & Dînatoires": {
     hasFormule: true,
     formules: ["Formule 7 pièces (Dès 15€/pers)", "Formule 8 pièces (Dès 17€/pers)", "Formule 9 pièces (Dès 19€/pers)", "Sur mesure"],
+    boissons: ["Sans boissons (gestion par le client)", "Eaux & Softs", "Thé à la menthe & Café traditionnels", "Pack Complet (Softs + Thé/Café)"]
   },
   "Cocktails & Apéritifs": {
     hasFormule: true,
     formules: ["Formule 3 pièces (Dès 7€/pers)", "Formule 4 pièces (Dès 9€/pers)", "Formule 5 pièces (Dès 11€/pers)", "Sur mesure"],
+    boissons: ["Sans boissons (gestion par le client)", "Eaux & Softs", "Mocktails & Jus de fruits frais", "Thé à la menthe & Café traditionnels", "Pack Complet"]
   },
   "Matinées & Brunchs": {
     hasFormule: true,
     formules: ["Formule Simple", "Formule Complète", "Formule Gourmande", "Formule Brunch Complet", "Sur mesure"],
+    boissons: ["Boissons chaudes uniquement (Thé/Café)", "Jus de fruits frais uniquement", "Pack Complet (Thé/Café + Jus)"]
   }
 };
 
@@ -36,6 +40,7 @@ export default function BookingForm({ prestationName = "Prestation", isOpen = fa
     entree: '',
     plat: '',
     dessert: '',
+    boisson: '',
     notes: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -56,6 +61,7 @@ export default function BookingForm({ prestationName = "Prestation", isOpen = fa
       if (formData.plat) choixDetails += `Plat: ${formData.plat}\n`;
       if (formData.dessert) choixDetails += `Dessert: ${formData.dessert}\n`;
     }
+    if (formData.boisson) choixDetails += `Boissons: ${formData.boisson}\n`;
     choixDetails += `Remarques: ${formData.notes || "Aucune"}`;
 
     // 1. Ajouter la demande dans la TodoList locale (pour l'admin)
@@ -92,7 +98,7 @@ Voici mes informations :
 - Date souhaitée de l'événement : ${formData.date}
 - Nombre de convives estimé : ${formData.guests}
 
-Mes choix de produits :
+Mes choix de produits & Boissons :
 ${choixDetails}
 
 Merci par avance,
@@ -110,7 +116,7 @@ ${formData.name}
     setTimeout(() => {
       setIsSubmitted(false);
       setFormData({
-        name: '', email: '', phone: '', date: '', guests: '', formule: '', entree: '', plat: '', dessert: '', notes: ''
+        name: '', email: '', phone: '', date: '', guests: '', formule: '', entree: '', plat: '', dessert: '', boisson: '', notes: ''
       });
       if (onClose) onClose();
     }, 5000);
@@ -227,6 +233,18 @@ ${formData.name}
                 </label>
               </div>
             </>
+          )}
+
+          {config.boissons && (
+            <div className="form-row">
+              <label>
+                <span className="label-text"><Utensils size={14} /> Boissons souhaitées</span>
+                <select name="boisson" value={formData.boisson} onChange={handleChange}>
+                  <option value="">-- Sans préférence / À définir --</option>
+                  {config.boissons.map((b, i) => <option key={i} value={b}>{b}</option>)}
+                </select>
+              </label>
+            </div>
           )}
 
           <div className="form-row">
