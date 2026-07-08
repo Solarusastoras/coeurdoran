@@ -105,6 +105,26 @@ export default function Workshops() {
     setError('');
 
     try {
+      // 1. Ajouter la demande dans la TodoList locale (pour l'admin)
+      const taskText = `Réservation Atelier (${selectedWorkshopDetails?.title || 'Atelier'}) - ${formData.lastName} ${formData.firstName} (${formData.phone} / ${formData.email}). Places: ${formData.participants}. Profil: ${formData.isCompany ? 'Entreprise' : 'Particulier'}. Notes: ${formData.notes}`;
+      
+      const newTask = {
+        id: Date.now().toString(),
+        text: taskText,
+        taken: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      const stored = localStorage.getItem('coeurdoran_todo_list');
+      let tasks = [];
+      if (stored) {
+        try {
+          tasks = JSON.parse(stored);
+        } catch (e) {}
+      }
+      tasks = [newTask, ...tasks];
+      localStorage.setItem('coeurdoran_todo_list', JSON.stringify(tasks));
+
       const newSpots = spotsLeft - formData.participants;
       await updateWorkshopSpots(formData.workshopId, newSpots);
       setAvailability(prev => ({

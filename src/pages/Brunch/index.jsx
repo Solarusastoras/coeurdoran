@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Coffee, ArrowLeft, Check, Sparkles } from 'lucide-react';
+import BookingForm from '../../components/BookingForm';
 import './brunch.scss';
 
 export default function Brunch() {
@@ -134,11 +135,13 @@ export default function Brunch() {
               <span>Livraison Gironde</span>
             </div>
             <div className="cta-action">
-              <a href="#contact" className="btn btn-primary btn-block">
+              <a href="#booking-form" className="btn btn-primary btn-block">
                 Demander un Devis Personnalisé
               </a>
             </div>
           </section>
+
+          <BookingForm prestationName="Matinées & Brunchs" />
         </main>
 
       </div>

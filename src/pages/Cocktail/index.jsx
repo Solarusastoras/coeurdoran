@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Wine, ArrowLeft, Check, Sparkles } from 'lucide-react';
+import BookingForm from '../../components/BookingForm';
 import './coktail.scss';
 
 export default function Cocktail() {
@@ -104,7 +105,7 @@ export default function Cocktail() {
             <span className="veg-badge">Option végétarienne possible sur tout le menu</span>
           </div>
           <div className="cta-box">
-            <a href="#contact" className="btn btn-outline dark-btn-outline">
+            <a href="#booking-form" className="btn btn-outline dark-btn-outline">
               Demander un Devis Personnalisé
             </a>
           </div>
@@ -131,6 +132,8 @@ export default function Cocktail() {
         </div>
 
       </div>
+
+      <BookingForm prestationName="Cocktails & Apéritifs" />
     </div>
   );
 }
