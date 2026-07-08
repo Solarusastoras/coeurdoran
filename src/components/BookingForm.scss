@@ -264,6 +264,30 @@
               }
             }
           }
+
+          .lock-message {
+            background: rgba(212, 175, 55, 0.1);
+            color: #b48c22;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            border: 1px dashed var(--color-gold);
+          }
+
+          .pieces-category-group {
+            margin-bottom: 1.5rem;
+            
+            .category-subtitle {
+              font-family: 'Playfair Display', serif;
+              font-size: 1.1rem;
+              color: var(--color-bordeaux);
+              margin-bottom: 0.75rem;
+              border-bottom: 1px solid #f1f5f9;
+              padding-bottom: 0.3rem;
+            }
+          }
         }
 
         .visual-cards-grid {
