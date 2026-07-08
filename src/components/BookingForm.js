@@ -171,101 +171,77 @@ export default function BookingForm({ prestationName = "Prestation", isOpen = fa
     );
   };
 
-  const PiecesSelector = () => {
-    // Pour les buffets/cocktails, on affiche généralement les entrées, plats et desserts
-    const validCategories = [
-      { id: 'entree', label: 'Entrées & Mises en bouche' },
-      { id: 'plat', label: 'Plats & Garnitures' },
-      { id: 'desert', label: 'Desserts & Douceurs' }
-    ];
+  const PiecesCategory = ({ label, category }) => {
+    const catId = category === 'dessert' ? 'desert' : category;
+    const items = menuItems.filter(item => item.category === catId);
 
     if (isLoadingMenu) {
       return (
-        <div className="visual-selector-loading">
-          <Loader size={18} className="spin-icon" /> Chargement des pièces...
+        <div className="form-row">
+          <label>
+            <span className="label-text"><Utensils size={14} /> {label}</span>
+            <div className="visual-selector-loading">
+              <Loader size={18} className="spin-icon" /> Chargement de la carte...
+            </div>
+          </label>
         </div>
       );
     }
 
-    const hasAnyItems = menuItems.some(item => validCategories.map(c => c.id).includes(item.category));
-    if (!hasAnyItems) return null;
+    if (items.length === 0) return null;
 
     const isLocked = !formData.formule && config.hasFormule;
     const isMaxReached = maxPieces !== null && currentTotalPieces >= maxPieces;
 
     return (
-      <div className={`form-row pieces-selector-wrapper ${isLocked ? 'locked' : ''}`}>
-        <div className="pieces-header">
-          <span className="label-text"><Utensils size={14} /> Composez votre sélection</span>
-          {!isLocked && maxPieces !== null && (
-            <div className={`pieces-counter ${currentTotalPieces === maxPieces ? 'completed' : ''}`}>
-              Pièces sélectionnées : <strong>{currentTotalPieces} / {maxPieces}</strong>
-            </div>
-          )}
-        </div>
-
-        {isLocked && (
-          <div className="lock-message">
-            Veuillez d'abord sélectionner une formule ci-dessus pour débloquer le choix des pièces.
-          </div>
-        )}
-
-        <div className="pieces-categories" style={{ opacity: isLocked ? 0.5 : 1, pointerEvents: isLocked ? 'none' : 'auto' }}>
-          {validCategories.map(cat => {
-            const catItems = menuItems.filter(item => item.category === cat.id);
-            if (catItems.length === 0) return null;
-
-            return (
-              <div key={cat.id} className="pieces-category-group">
-                <h4 className="category-subtitle">{cat.label}</h4>
-                <div className="visual-cards-grid">
-                  {catItems.map(item => {
-                    const imgUrl = getImageUrl(item.image);
-                    const qty = buffetSelection[item.name] || 0;
-                    return (
-                      <div 
-                        key={item.id} 
-                        className={`visual-card piece-card ${qty > 0 ? 'selected' : ''}`}
-                        title={item.description}
-                      >
-                        <div className="visual-card-image">
-                          {imgUrl ? (
-                            <img src={imgUrl} alt={item.name} />
-                          ) : (
-                            <span className="fallback">{item.name.substring(0, 2).toUpperCase()}</span>
-                          )}
-                        </div>
-                        <div className="visual-card-content">
-                          <span className="visual-card-name">{item.name}</span>
-                        </div>
-                        
-                        <div className="piece-controls">
-                          <button 
-                            type="button" 
-                            className="qty-btn minus" 
-                            onClick={() => handleUpdatePiece(item.name, -1)}
-                            disabled={qty === 0 || isLocked}
-                          >
-                            <Minus size={14} />
-                          </button>
-                          <span className="qty-value">{qty}</span>
-                          <button 
-                            type="button" 
-                            className="qty-btn plus" 
-                            onClick={() => handleUpdatePiece(item.name, 1)}
-                            disabled={(isMaxReached && qty >= 0) || isLocked}
-                          >
-                            <Plus size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+      <div className={`form-row pieces-category-row ${isLocked ? 'locked' : ''}`} style={{ opacity: isLocked ? 0.5 : 1, pointerEvents: isLocked ? 'none' : 'auto' }}>
+        <label>
+          <span className="label-text"><Utensils size={14} /> {label}</span>
+          <div className="visual-cards-grid">
+            {items.map(item => {
+              const imgUrl = getImageUrl(item.image);
+              const qty = buffetSelection[item.name] || 0;
+              return (
+                <div 
+                  key={item.id} 
+                  className={`visual-card piece-card ${qty > 0 ? 'selected' : ''}`}
+                  title={item.description}
+                >
+                  <div className="visual-card-image">
+                    {imgUrl ? (
+                      <img src={imgUrl} alt={item.name} />
+                    ) : (
+                      <span className="fallback">{item.name.substring(0, 2).toUpperCase()}</span>
+                    )}
+                  </div>
+                  <div className="visual-card-content">
+                    <span className="visual-card-name">{item.name}</span>
+                  </div>
+                  
+                  <div className="piece-controls">
+                    <button 
+                      type="button" 
+                      className="qty-btn minus" 
+                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleUpdatePiece(item.name, -1); }}
+                      disabled={qty === 0 || isLocked}
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span className="qty-value">{qty}</span>
+                    <button 
+                      type="button" 
+                      className="qty-btn plus" 
+                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleUpdatePiece(item.name, 1); }}
+                      disabled={(isMaxReached && qty >= 0) || isLocked}
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </label>
       </div>
     );
   };
@@ -443,7 +419,28 @@ ${formData.name}
           )}
 
           {config.hasPiecesSelection && (
-            <PiecesSelector />
+            <div className="pieces-selection-section">
+              {/* Global Counter and Lock Message */}
+              {!formData.formule && config.hasFormule ? (
+                <div className="lock-message">
+                  Veuillez d'abord sélectionner une formule ci-dessus pour débloquer le choix des pièces.
+                </div>
+              ) : (
+                maxPieces !== null && (
+                  <div className="global-pieces-counter">
+                    <div className={`pieces-counter-badge ${currentTotalPieces === maxPieces ? 'completed' : ''}`}>
+                      Pièces sélectionnées : <strong>{currentTotalPieces} / {maxPieces}</strong>
+                      {currentTotalPieces === maxPieces && <CheckCircle size={16} />}
+                    </div>
+                  </div>
+                )
+              )}
+
+              {/* Categories */}
+              <PiecesCategory category="entree" label="Entrées & Mises en bouche" />
+              <PiecesCategory category="plat" label="Plats & Garnitures" />
+              <PiecesCategory category="dessert" label="Desserts & Douceurs" />
+            </div>
           )}
 
           {config.hasMenu && (

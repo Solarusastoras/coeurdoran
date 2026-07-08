@@ -237,33 +237,8 @@
           to { transform: rotate(360deg); }
         }
 
-        .pieces-selector-wrapper {
-          .pieces-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 0.5rem;
-            
-            .pieces-counter {
-              font-size: 0.85rem;
-              padding: 0.2rem 0.6rem;
-              background: #f1f5f9;
-              border-radius: 12px;
-              color: #64748b;
-              
-              strong {
-                color: var(--color-dark);
-              }
-              
-              &.completed {
-                background: rgba(46, 204, 113, 0.1);
-                color: #2ecc71;
-                strong {
-                  color: #2ecc71;
-                }
-              }
-            }
-          }
+        .pieces-selection-section {
+          margin-bottom: 1.5rem;
 
           .lock-message {
             background: rgba(212, 175, 55, 0.1);
@@ -271,28 +246,47 @@
             padding: 0.75rem 1rem;
             border-radius: 6px;
             font-size: 0.9rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.5rem;
             text-align: center;
             border: 1px dashed var(--color-gold);
           }
 
-          .pieces-category-group {
+          .global-pieces-counter {
+            display: flex;
+            justify-content: center;
             margin-bottom: 1.5rem;
-            
-            .category-subtitle {
-              font-family: 'Playfair Display', serif;
-              font-size: 1.1rem;
-              color: var(--color-bordeaux);
-              margin-bottom: 0.75rem;
-              border-bottom: 1px solid #f1f5f9;
-              padding-bottom: 0.3rem;
+
+            .pieces-counter-badge {
+              display: inline-flex;
+              align-items: center;
+              gap: 0.5rem;
+              font-size: 0.9rem;
+              padding: 0.5rem 1rem;
+              background: #f1f5f9;
+              border-radius: 20px;
+              color: #64748b;
+              box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+              
+              strong {
+                color: var(--color-dark);
+                font-size: 1.05rem;
+              }
+              
+              &.completed {
+                background: rgba(46, 204, 113, 0.15);
+                color: #27ae60;
+                strong {
+                  color: #27ae60;
+                }
+              }
             }
           }
         }
 
         .visual-cards-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+          grid-template-columns: repeat(auto-fill, minmax(110px, 130px));
+          justify-content: start;
           gap: 1rem;
           margin-top: 0.5rem;
           
