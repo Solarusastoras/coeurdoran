@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChefHat, BookOpen, Settings2, Sparkles, BookHeart, Utensils, Wine, Coffee, Flame, ChevronDown } from 'lucide-react';
+import { ChefHat, BookOpen, Settings2, Sparkles, BookHeart, Utensils, Wine, Coffee, Flame, ChevronDown, CheckSquare } from 'lucide-react';
 import './Header.scss';
 
 export default function Header({ isAdmin }) {
@@ -99,14 +99,24 @@ export default function Header({ isAdmin }) {
           </NavLink>
 
           {isAdmin && (
-            <NavLink
-              to="/booklet"
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              aria-label="Créer un Fascicule"
-            >
-              <BookOpen size={18} />
-              <span className="nav-text" data-short="Fascicule">Créer un Fascicule</span>
-            </NavLink>
+            <>
+              <NavLink
+                to="/taches"
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                aria-label="Tâches"
+              >
+                <CheckSquare size={18} />
+                <span className="nav-text" data-short="Tâches">Tâches</span>
+              </NavLink>
+              <NavLink
+                to="/booklet"
+                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                aria-label="Créer un Fascicule"
+              >
+                <BookOpen size={18} />
+                <span className="nav-text" data-short="Fascicule">Créer un Fascicule</span>
+              </NavLink>
+            </>
           )}
 
           <NavLink

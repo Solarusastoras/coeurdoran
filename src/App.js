@@ -5,6 +5,7 @@ import Hero from './components/Hero';
 import MenuCatalog from './components/MenuCatalog';
 import MenuBooklet from './components/MenuBooklet';
 import AdminPanel from './components/AdminPanel';
+import TodoList from './components/TodoList';
 import Footer from './components/Footer';
 import Workshops from './components/Workshops';
 import NotreHistoire from './components/NotreHistoire';
@@ -157,6 +158,16 @@ export default function App() {
                 isLoadingMenu={isLoading}
               />
             </div>
+          } />
+
+          <Route path="/taches" element={
+            isAdmin ? (
+              <div className="container">
+                <TodoList />
+              </div>
+            ) : (
+              <Navigate to="/admin" replace />
+            )
           } />
 
           <Route path="*" element={<Navigate to="/" replace />} />
