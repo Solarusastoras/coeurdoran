@@ -1,29 +1,27 @@
-import React, { useState } from 'react';
-import { Send, CheckCircle, X, User, Mail, Phone, Calendar, Users, FileText, Sparkles, Utensils } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Send, CheckCircle, X, User, Mail, Phone, Calendar, Users, FileText, Sparkles, Utensils, Loader } from 'lucide-react';
+import { getMenu, getImageUrl } from '../utils/api';
 import './BookingForm.scss';
 
 const PRESTATION_CONFIG = {
   "Repas Assis & Banquets": {
     hasMenu: true,
-    entrees: ["Salade Méchouia", "Chorba Frik", "Bourek croustillants", "Briouats", "Autre (à préciser dans les remarques)"],
-    plats: ["Tajine aux pruneaux et amandes", "Couscous Royal", "Pastilla au poulet", "Souris d'agneau confite", "Autre (à préciser dans les remarques)"],
-    desserts: ["Assortiment de pâtisseries orientales", "Mhalbi (crème de riz)", "Salade de fruits frais", "Autre (à préciser dans les remarques)"],
-    boissons: ["Sans boissons (gestion par le client)", "Eaux & Softs (Jus de fruits, sodas)", "Thé à la menthe & Café traditionnels", "Pack Complet (Softs + Thé/Café)"]
+    hasBoissons: true,
   },
   "Buffets Déjeunatoires & Dînatoires": {
     hasFormule: true,
     formules: ["Formule 7 pièces (Dès 15€/pers)", "Formule 8 pièces (Dès 17€/pers)", "Formule 9 pièces (Dès 19€/pers)", "Sur mesure"],
-    boissons: ["Sans boissons (gestion par le client)", "Eaux & Softs", "Thé à la menthe & Café traditionnels", "Pack Complet (Softs + Thé/Café)"]
+    hasBoissons: true,
   },
   "Cocktails & Apéritifs": {
     hasFormule: true,
     formules: ["Formule 3 pièces (Dès 7€/pers)", "Formule 4 pièces (Dès 9€/pers)", "Formule 5 pièces (Dès 11€/pers)", "Sur mesure"],
-    boissons: ["Sans boissons (gestion par le client)", "Eaux & Softs", "Mocktails & Jus de fruits frais", "Thé à la menthe & Café traditionnels", "Pack Complet"]
+    hasBoissons: true,
   },
   "Matinées & Brunchs": {
     hasFormule: true,
     formules: ["Formule Simple", "Formule Complète", "Formule Gourmande", "Formule Brunch Complet", "Sur mesure"],
-    boissons: ["Boissons chaudes uniquement (Thé/Café)", "Jus de fruits frais uniquement", "Pack Complet (Thé/Café + Jus)"]
+    hasBoissons: true,
   }
 };
 
@@ -44,10 +42,92 @@ export default function BookingForm({ prestationName = "Prestation", isOpen = fa
     notes: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [menuItems, setMenuItems] = useState([]);
+  const [isLoadingMenu, setIsLoadingMenu] = useState(true);
+
+  useEffect(() => {
+    if (isOpen) {
+      const fetchMenu = async () => {
+        setIsLoadingMenu(true);
+        try {
+          const data = await getMenu();
+          setMenuItems(data);
+        } catch (error) {
+          console.error("Erreur chargement menu", error);
+        } finally {
+          setIsLoadingMenu(false);
+        }
+      };
+      fetchMenu();
+    }
+  }, [isOpen]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const VisualSelector = ({ label, icon: Icon, category, name }) => {
+    // Dans l'API, la catégorie dessert est orthographiée 'desert'
+    const catId = category === 'dessert' ? 'desert' : category;
+    const items = menuItems.filter(item => item.category === catId);
+    
+    return (
+      <div className="form-row">
+        <label>
+          <span className="label-text"><Icon size={14} /> {label}</span>
+          
+          {isLoadingMenu ? (
+            <div className="visual-selector-loading">
+              <Loader size={18} className="spin-icon" /> Chargement de la carte...
+            </div>
+          ) : items.length === 0 ? (
+            <select name={name} value={formData[name]} onChange={handleChange}>
+              <option value="">-- À définir avec le chef --</option>
+            </select>
+          ) : (
+            <div className="visual-cards-grid">
+              <div 
+                className={`visual-card ${formData[name] === '' || formData[name] === 'À définir' ? 'selected' : ''}`}
+                onClick={() => setFormData(prev => ({ ...prev, [name]: 'À définir' }))}
+              >
+                <div className="visual-card-image placeholder">
+                  <Icon size={24} />
+                </div>
+                <div className="visual-card-content">
+                  <span className="visual-card-name">À définir plus tard</span>
+                </div>
+              </div>
+              
+              {items.map(item => {
+                const imgUrl = getImageUrl(item.image);
+                const isSelected = formData[name] === item.name;
+                return (
+                  <div 
+                    key={item.id} 
+                    className={`visual-card ${isSelected ? 'selected' : ''}`}
+                    onClick={() => setFormData(prev => ({ ...prev, [name]: item.name }))}
+                    title={item.description}
+                  >
+                    <div className="visual-card-image">
+                      {imgUrl ? (
+                        <img src={imgUrl} alt={item.name} />
+                      ) : (
+                        <span className="fallback">{item.name.substring(0, 2).toUpperCase()}</span>
+                      )}
+                    </div>
+                    <div className="visual-card-content">
+                      <span className="visual-card-name">{item.name}</span>
+                    </div>
+                    {isSelected && <CheckCircle size={16} className="selected-icon" />}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </label>
+      </div>
+    );
   };
 
   const handleSubmit = (e) => {
@@ -207,44 +287,14 @@ ${formData.name}
 
           {config.hasMenu && (
             <>
-              <div className="form-row split">
-                <label>
-                  <span className="label-text"><Utensils size={14} /> Entrée souhaitée</span>
-                  <select name="entree" value={formData.entree} onChange={handleChange}>
-                    <option value="">-- Sans préférence / À définir --</option>
-                    {config.entrees.map((e, i) => <option key={i} value={e}>{e}</option>)}
-                  </select>
-                </label>
-                <label>
-                  <span className="label-text"><Utensils size={14} /> Plat principal</span>
-                  <select name="plat" value={formData.plat} onChange={handleChange}>
-                    <option value="">-- Sans préférence / À définir --</option>
-                    {config.plats.map((p, i) => <option key={i} value={p}>{p}</option>)}
-                  </select>
-                </label>
-              </div>
-              <div className="form-row">
-                <label>
-                  <span className="label-text"><Utensils size={14} /> Dessert</span>
-                  <select name="dessert" value={formData.dessert} onChange={handleChange}>
-                    <option value="">-- Sans préférence / À définir --</option>
-                    {config.desserts.map((d, i) => <option key={i} value={d}>{d}</option>)}
-                  </select>
-                </label>
-              </div>
+              <VisualSelector label="Entrée souhaitée" icon={Utensils} category="entree" name="entree" />
+              <VisualSelector label="Plat principal" icon={Utensils} category="plat" name="plat" />
+              <VisualSelector label="Dessert" icon={Utensils} category="dessert" name="dessert" />
             </>
           )}
 
-          {config.boissons && (
-            <div className="form-row">
-              <label>
-                <span className="label-text"><Utensils size={14} /> Boissons souhaitées</span>
-                <select name="boisson" value={formData.boisson} onChange={handleChange}>
-                  <option value="">-- Sans préférence / À définir --</option>
-                  {config.boissons.map((b, i) => <option key={i} value={b}>{b}</option>)}
-                </select>
-              </label>
-            </div>
+          {config.hasBoissons && (
+            <VisualSelector label="Boissons souhaitées" icon={Utensils} category="boisson" name="boisson" />
           )}
 
           <div className="form-row">
