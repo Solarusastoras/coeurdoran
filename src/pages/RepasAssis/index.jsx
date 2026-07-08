@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Utensils, ArrowLeft, Check, Sparkles } from 'lucide-react';
 import BookingForm from '../../components/BookingForm';
 import './repasassis.scss';
 
 export default function RepasAssis() {
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
   return (
     <div className="repas-assis-page">
       <div className="page-header-nav">
@@ -93,9 +95,9 @@ export default function RepasAssis() {
               <span className="veg-badge">Option végétarienne disponible sur demande pour chaque service</span>
               <p className="terms-info">Tarifs adaptés selon le nombre d'invités et le lieu de votre réception.</p>
               <div className="cta-box">
-                <a href="#booking-form" className="btn btn-primary">
+                <button onClick={() => setIsBookingOpen(true)} className="btn btn-primary">
                   Demander un Devis Personnalisé
-                </a>
+                </button>
               </div>
             </div>
 
@@ -125,7 +127,11 @@ export default function RepasAssis() {
         </div>
       </div>
 
-      <BookingForm prestationName="Repas Assis & Banquets" />
+      <BookingForm 
+        prestationName="Repas Assis & Banquets" 
+        isOpen={isBookingOpen} 
+        onClose={() => setIsBookingOpen(false)} 
+      />
 
     </div>
   );

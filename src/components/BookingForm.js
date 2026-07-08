@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Send, CheckCircle } from 'lucide-react';
+import { Send, CheckCircle, X } from 'lucide-react';
 import './BookingForm.scss';
 
-export default function BookingForm({ prestationName = "Prestation" }) {
+export default function BookingForm({ prestationName = "Prestation", isOpen = false, onClose }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -75,22 +75,34 @@ ${formData.name}
       setFormData({
         name: '', email: '', phone: '', date: '', guests: '', choices: ''
       });
+      if (onClose) onClose();
     }, 5000);
   };
 
+  if (!isOpen) return null;
+
   if (isSubmitted) {
     return (
-      <div className="booking-form-container success-state">
-        <CheckCircle size={48} className="success-icon" />
-        <h3>Demande préparée !</h3>
-        <p>Votre demande a bien été enregistrée et votre messagerie devrait s'ouvrir pour finaliser l'envoi de l'email.<br/>Si rien ne se passe, veuillez nous contacter directement à <strong>contact@coeurdoran.fr</strong>.</p>
+      <div className="booking-modal-overlay" onClick={onClose}>
+        <div className="booking-form-container success-state" onClick={e => e.stopPropagation()}>
+          <button className="modal-close-btn" onClick={onClose} aria-label="Fermer">
+            <X size={24} />
+          </button>
+          <CheckCircle size={48} className="success-icon" />
+          <h3>Demande préparée !</h3>
+          <p>Votre demande a bien été enregistrée et votre messagerie devrait s'ouvrir pour finaliser l'envoi de l'email.<br/>Si rien ne se passe, veuillez nous contacter directement à <strong>contact@coeurdoran.fr</strong>.</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="booking-form-container" id="booking-form">
-      <div className="booking-form-header">
+    <div className="booking-modal-overlay" onClick={onClose}>
+      <div className="booking-form-container" id="booking-form" onClick={e => e.stopPropagation()}>
+        <button className="modal-close-btn" onClick={onClose} aria-label="Fermer">
+          <X size={24} />
+        </button>
+        <div className="booking-form-header">
         <h3>Demander un Devis : {prestationName}</h3>
         <p>Remplissez ce formulaire avec vos coordonnées et vos choix de produits. Nous vous recontacterons très vite pour affiner votre devis.</p>
       </div>
@@ -147,6 +159,7 @@ ${formData.name}
           <span className="submit-help">Ouvrira votre application email avec vos infos pré-remplies</span>
         </div>
       </form>
+      </div>
     </div>
   );
 }

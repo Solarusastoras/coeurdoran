@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChefHat, ArrowLeft, Check, Sparkles } from 'lucide-react';
 import BookingForm from '../../components/BookingForm';
 import './buffet.scss';
 
 export default function Buffet() {
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
   return (
     <div className="buffet-page">
       <div className="page-header-nav">
@@ -103,9 +105,9 @@ export default function Buffet() {
             <span className="veg-badge">Option végétarienne possible sur l'ensemble de notre buffet</span>
           </div>
           <div className="cta-box">
-            <a href="#booking-form" className="btn btn-primary">
+            <button onClick={() => setIsBookingOpen(true)} className="btn btn-primary">
               Demander un Devis Personnalisé
-            </a>
+            </button>
           </div>
         </div>
 
@@ -130,7 +132,11 @@ export default function Buffet() {
         </div>
       </div>
 
-      <BookingForm prestationName="Buffets Déjeunatoires & Dînatoires" />
+      <BookingForm 
+        prestationName="Buffets Déjeunatoires & Dînatoires" 
+        isOpen={isBookingOpen} 
+        onClose={() => setIsBookingOpen(false)} 
+      />
     </div>
   );
 }

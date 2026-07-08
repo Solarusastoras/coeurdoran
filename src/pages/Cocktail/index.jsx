@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Wine, ArrowLeft, Check, Sparkles } from 'lucide-react';
 import BookingForm from '../../components/BookingForm';
 import './coktail.scss';
 
 export default function Cocktail() {
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
   return (
     <div className="cocktail-page dark-theme-page">
 
@@ -105,9 +107,9 @@ export default function Cocktail() {
             <span className="veg-badge">Option végétarienne possible sur tout le menu</span>
           </div>
           <div className="cta-box">
-            <a href="#booking-form" className="btn btn-outline dark-btn-outline">
+            <button onClick={() => setIsBookingOpen(true)} className="btn btn-outline dark-btn-outline">
               Demander un Devis Personnalisé
-            </a>
+            </button>
           </div>
         </div>
 
@@ -133,7 +135,11 @@ export default function Cocktail() {
 
       </div>
 
-      <BookingForm prestationName="Cocktails & Apéritifs" />
+      <BookingForm 
+        prestationName="Cocktails & Apéritifs" 
+        isOpen={isBookingOpen} 
+        onClose={() => setIsBookingOpen(false)} 
+      />
     </div>
   );
 }

@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Coffee, ArrowLeft, Check, Sparkles } from 'lucide-react';
 import BookingForm from '../../components/BookingForm';
 import './brunch.scss';
 
 export default function Brunch() {
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
   return (
     <div className="brunch-page">
       <div className="brunch-asymmetric-wrapper">
@@ -135,13 +137,17 @@ export default function Brunch() {
               <span>Livraison Gironde</span>
             </div>
             <div className="cta-action">
-              <a href="#booking-form" className="btn btn-primary btn-block">
+              <button onClick={() => setIsBookingOpen(true)} className="btn btn-primary btn-block">
                 Demander un Devis Personnalisé
-              </a>
+              </button>
             </div>
           </section>
 
-          <BookingForm prestationName="Matinées & Brunchs" />
+          <BookingForm 
+            prestationName="Matinées & Brunchs" 
+            isOpen={isBookingOpen} 
+            onClose={() => setIsBookingOpen(false)} 
+          />
         </main>
 
       </div>
